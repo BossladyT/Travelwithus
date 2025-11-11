@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Travel Club — Unlock the World</title>
+
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Noto+Serif+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+  :root{
+    --canva-1:#00f2fe;
+    --canva-2:#7b61ff;
+    --canva-3:#1abc9c;
+    --canva-4:#ffd54a;
+    --accent-dark:#0f1724;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    color:var(--accent-dark);
+    font-family:'Montserrat', system-ui, -apple-system, "Segoe UI", Roboto, 'Noto Sans', sans-serif;
+    overflow-x:hidden;
+    background:#fff;
+  }
+
+  .bg-gradient {
+    position:fixed; inset:0; z-index:-3;
+    background: linear-gradient(-45deg, var(--canva-1), var(--canva-2), var(--canva-3), var(--canva-4));
+    background-size:600% 600%;
+    animation: bgMove 12s linear infinite;
+  }
+  @keyframes bgMove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  #aiCanvas{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+  }
+
+  header{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1rem 2rem; background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 20px rgba(10,10,14,0.08);
+  }
+  .logo{font-family:'Noto Serif Display', serif; font-weight:700; font-size:1.35rem; color:var(--accent-dark)}
+  nav a{margin-left:1.25rem; text-decoration:none; color:var(--accent-dark); font-weight:600}
+  nav a:hover{color:var(--canva-2)}
+
+  main{ max-width:900px; margin:0 auto; padding:3rem 1.25rem 6rem; position:relative; z-index:2;}
+
+  .hero{ text-align:center; margin-top:2rem; }
+  .hero h1{ font-family:'Noto Serif Display'; font-size:2.5rem; margin-bottom:.5rem;}
+  .hero h2{ color:var(--canva-1); font-weight:700; margin-bottom:1.2rem}
+  .hero p{ font-size:1.08rem; line-height:1.6; color:#0b0b0b; max-width:650px; margin:0 auto 2rem; }
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));
+    border-radius:18px; padding:2rem; max-width:500px; margin:0 auto;
+    box-shadow:0 30px 70px rgba(12,12,20,0.10);
+  }
+  .card h3{ font-family:'Noto Serif Display'; margin-bottom:.4rem}
+  .subheadline{ color:var(--canva-1); margin-bottom:1rem; font-weight:700}
+
+  form{ display:flex; flex-direction:column; gap:12px; width:100%}
+  select{ padding:.8rem 1rem; border-radius:999px; border:2px solid rgba(10,10,12,0.08); font-weight:700; outline:none }
+  select:focus{ box-shadow:0 0 12px rgba(10,10,20,0.06); border-color:var(--canva-1)}
+  .btn{ padding:.95rem 1rem; border-radius:999px; font-weight:900; cursor:pointer; border:none;
+    background: linear-gradient(90deg,var(--canva-1),var(--canva-2)); color:#000; box-shadow:0 12px 30px rgba(11,13,20,0.12); text-transform:uppercase}
+  .btn:hover{ transform:translateY(-3px) scale(1.01) }
+
+  #videoContainer{ margin-top:2.5rem; display:none; text-align:center; }
+  #videoContainer iframe{ width:100%; max-width:720px; height:405px; border-radius:12px; }
+
+  .steps{
+    margin-top:2.5rem;
+    background:rgba(255,255,255,0.88);
+    border-radius:16px;
+    padding:2rem;
+    box-shadow:0 20px 60px rgba(10,10,20,0.08);
+    max-width:700px;
+    margin-left:auto;
+    margin-right:auto;
+    display:none;
+  }
+  .steps h3{
+    font-family:'Noto Serif Display';
+    color:var(--canva-2);
+    margin-bottom:1rem;
+  }
+  .steps ol{
+    list-style:none;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    margin-bottom:1rem;
+    font-weight:600;
+    line-height:1.5;
+    position:relative;
+    padding-left:2rem;
+  }
+  .steps li::before{
+    content: counter(step);
+    position:absolute;
+    left:0;
+    top:0;
+    width:1.4rem;
+    height:1.4rem;
+    background:var(--canva-1);
+    color:#000;
+    font-weight:900;
+    border-radius:50%;
+    text-align:center;
+    line-height:1.4rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient" aria-hidden="true"></div>
+<canvas id="aiCanvas" aria-hidden="true"></canvas>
+
+<header>
+  <div class="logo">Travel Club</div>
+  <nav>
+    <a href="#hero">Home</a>
+    <a href="#videoContainer">Watch</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <h1>Unlock the World with Travel Club</h1>
+    <h2>Where Every Journey Begins with Privilege</h2>
+    <p>Welcome to a community built for explorers, dreamers, and achievers. Our Travel Club opens doors to exclusive getaways, unbeatable discounts, and an opportunity to turn your passion for travel into purpose and profit.  
+    Answer the quick questions below to unlock your exclusive 8-minute presentation that could change how you see travel — forever.</p>
+
+    <div class="card" id="leadCard">
+      <h3>Quick Access Form</h3>
+      <div class="subheadline">Answer these 3 questions to view the video</div>
+      <form id="leadForm" aria-label="Qualification form">
+        <select name="interest" required>
+          <option value="">Do you travel, or would you love to start traveling?</option>
+          <option>Yes, I already travel</option>
+          <option>I’d love to begin traveling</option>
+        </select>
+        <select name="benefit" required>
+          <option value="">Would you like to enjoy exclusive member-only discounts?</option>
+          <option>Absolutely, yes</option>
+          <option>Tell me more about it</option>
+        </select>
+        <select name="earning" required>
+          <option value="">Would you like to earn or benefit financially through travel?</option>
+          <option>Yes, I’d love that opportunity</option>
+          <option>Maybe, I’m open to learning more</option>
+        </select>
+        <button class="btn" type="submit">Access Video</button>
+      </form>
+    </div>
+
+    <div id="videoContainer">
+      <iframe id="travelVideo" src="" title="Unlock the World: Travel, Earn, and Explore Like Never Before!" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+
+    <div class="steps" id="stepsSection">
+      <h3>How to Share the Travel Club</h3>
+      <ol>
+        <li><strong>Set an Appointment:</strong> Choose a time when your friends or family can give their full attention to this 8-minute presentation.</li>
+        <li><strong>Follow Up:</strong> Reach out 10 minutes after they’ve watched and ask what they loved most — and whether they’d like to learn more.</li>
+        <li><strong>Invite Them to Partner:</strong> Let them know they can also become part of the partnership program simply by following these same steps.</li>
+      </ol>
+    </div>
+
+  </section>
+</main>
+
+<script>
+  /* Particle background */
+  (function(){
+    const canvas=document.getElementById('aiCanvas');
+    const ctx=canvas.getContext('2d');
+    let width=canvas.width=window.innerWidth;
+    let height=canvas.height=window.innerHeight;
+    const particles=[];
+    const count=Math.max(60,Math.floor(width/16));
+    function rand(min,max){return Math.random()*(max-min)+min;}
+    for(let i=0;i<count;i++){
+      particles.push({x:rand(0,width),y:rand(0,height),vx:rand(-0.4,0.4),vy:rand(-0.3,0.6),r:rand(1.5,3.2),a:rand(0.45,0.95)});
+    }
+    window.addEventListener('resize',()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;});
+    (function draw(){
+      ctx.clearRect(0,0,width,height);
+      for(let i=0;i<particles.length;i++){
+        const p=particles[i];
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<-20)p.x=width+20;if(p.x>width+20)p.x=-20;
+        if(p.y<-20)p.y=height+20;if(p.y>height+20)p.y=-20;
+        ctx.beginPath();
+        ctx.fillStyle=`rgba(255,255,255,${p.a*0.85})`;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+        for(let j=i+1;j<particles.length;j++){
+          const q=particles[j];
+          const dx=p.x-q.x,dy=p.y-q.y,dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<140){
+            const lineAlpha=(1-dist/140)*0.22;
+            ctx.beginPath();
+            ctx.strokeStyle=`rgba(255,255,255,${lineAlpha})`;
+            ctx.lineWidth=1;
+            ctx.moveTo(p.x,p.y);
+            ctx.lineTo(q.x,q.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    })();
+  })();
+
+  /* Reveal video and detect watch completion */
+  const form=document.getElementById('leadForm');
+  const videoContainer=document.getElementById('videoContainer');
+  const travelVideo=document.getElementById('travelVideo');
+  const stepsSection=document.getElementById('stepsSection');
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    videoContainer.style.display='block';
+    travelVideo.src='https://www.youtube.com/embed/AWJ-10wQt6Y?enablejsapi=1';
+    videoContainer.scrollIntoView({behavior:'smooth'});
+  });
+
+  // YouTube API to detect when video ends
+  let player;
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('travelVideo', {
+      events: {
+        'onStateChange': onPlayerStateChange
+      }
+    });
+  }
+  function onPlayerStateChange(event) {
+    if (event.data == YT.PlayerState.ENDED) {
+      stepsSection.style.display='block';
+      stepsSection.scrollIntoView({behavior:'smooth'});
+    }
+  }
+  // load YouTube API
+  var tag=document.createElement('script');
+  tag.src="https://www.youtube.com/iframe_api";
+  var firstScriptTag=document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag,firstScriptTag);
+</script>
+
+</body>
+</html>
